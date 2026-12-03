@@ -129,6 +129,11 @@ void SGLyricsGetJSON(NSURL *url, NSDictionary<NSString *, NSString *> *headers, 
 // body says why. response is nil when the request never got an answer.
 void SGLyricsGetJSONReply(NSURL *url, NSDictionary<NSString *, NSString *> *headers, void (^done)(id root, NSHTTPURLResponse *response));
 void SGLyricsGetText(NSURL *url, void (^done)(NSString *text));
+// The same two with a `parse` that reads the reply on the session's queue, so a TTML or an embed page is
+// read off the main queue; `done` gets what it returns, on the main queue. `parse` must touch no state of
+// the main queue's.
+void SGLyricsGetJSONThen(NSURL *url, NSDictionary<NSString *, NSString *> *headers, id (^parse)(id root), void (^done)(id parsed));
+void SGLyricsGetTextThen(NSURL *url, id (^parse)(NSString *text), void (^done)(id parsed));
 // For the one source that is asked a question rather than sent to an address. body is anything
 // NSJSONSerialization writes; nothing is sent at all when it is not.
 void SGLyricsPostJSON(NSURL *url, NSDictionary<NSString *, NSString *> *headers, id body, void (^done)(id root));
@@ -142,9 +147,6 @@ BOOL SGLyricsReplyFailed(NSURLResponse *response, NSError *error);
 // line's translation and pronunciation added where the head has them; nil when the document holds no
 // line the page could show.
 NSArray<SGKaraokeLine *> *SGTTMLLines(NSString *xml);
-// The letters and digits of a text alone, lowercased: a pronunciation or a translation equal to its
-// line's this way reads the same as the line and is left out.
-NSString *SGLyricsBareText(NSString *text);
 // A line's pronunciation: timed `words` where the source has them, else `plain` estimated across the
 // line's own time; nil when it has neither or reads the same as `of`.
 SGKaraokeLine *SGLyricsPronunciation(NSArray<SGKaraokeWord *> *words, NSString *plain, SGKaraokeLine *of);

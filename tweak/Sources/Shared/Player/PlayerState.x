@@ -10,9 +10,32 @@ NSString *SGURIString(id uri) {
 
 static NSHashTable<id<SGPlayerStateObserver>> *sg_stateObservers;
 static SPTPlayerState *sg_playerState;
-static NSString *sg_stateKey;
+// What the last change was told from, so a report that moved none of them tells observers nothing.
+static BOOL sg_stateSeen;
+static NSString *sg_stateTrack, *sg_stateContext;
+static int sg_stateBits;
 // Set once the now playing platform has reported; the mod's own observer on the player stands down.
 static BOOL sg_platformReported = NO;
+static SPTPlayerState *(*sg_lens)(SPTPlayerState *);
+
+void SGSetPlayerStateLens(SPTPlayerState *(*lens)(SPTPlayerState *state)) {
+    sg_lens = lens;
+}
+
+@protocol SGPlatformPlayerObserver <NSObject>
+- (void)player:(id)player stateDidChange:(id)state;
+@end
+
+// The platform's observer, the player it was told by and the last state, for SGRetellPlayerState.
+static __weak id sg_platform, sg_platformPlayer;
+static SPTPlayerState *sg_platformState;
+
+void SGRetellPlayerState(void) {
+    id platform = sg_platform, player = sg_platformPlayer;
+    SPTPlayerState *state = sg_platformState;
+    if (!platform || !player || !state) return;
+    [(id<SGPlatformPlayerObserver>)platform player:player stateDidChange:state];
+}
 
 void SGAddPlayerStateObserver(id<SGPlayerStateObserver> observer) {
     if (!observer) return;
@@ -24,22 +47,27 @@ SPTPlayerState *SGPlayerState(void) {
     return sg_playerState;
 }
 
-// What an observer is told about; the state object itself is new with every position report.
-static NSString *keyOf(SPTPlayerState *state) {
-    SPTPlayerOptions *options = [state respondsToSelector:@selector(options)] ? state.options : nil;
-    BOOL shuffling = [options respondsToSelector:@selector(shufflingContext)] && options.shufflingContext;
-    return [NSString stringWithFormat:@"%@|%@|%d%d%d%d", SGURIString(state.track.URI), SGURIString(state.contextURI),
-            state.isPaused, state.isPlaying, [state respondsToSelector:@selector(isLoading)] && state.isLoading, shuffling];
+static BOOL sameURI(NSString *a, NSString *b) {
+    return a == b || [a isEqualToString:b];
 }
 
+// What an observer is told about; the state object itself is new with every position report.
 static void publish(SPTPlayerState *state) {
     sg_playerState = state;
     for (id<SGPlayerStateObserver> observer in sg_stateObservers.allObjects) {
         if ([observer respondsToSelector:@selector(playerStateDidReport:)]) [observer playerStateDidReport:state];
     }
-    NSString *key = keyOf(state);
-    if ([key isEqualToString:sg_stateKey]) return;
-    sg_stateKey = key;
+    NSString *track = SGURIString(state.track.URI), *context = SGURIString(state.contextURI);
+    SPTPlayerOptions *options = [state respondsToSelector:@selector(options)] ? state.options : nil;
+    BOOL paused = state.isPaused, playing = state.isPlaying;
+    BOOL loading = [state respondsToSelector:@selector(isLoading)] && state.isLoading;
+    BOOL shuffling = [options respondsToSelector:@selector(shufflingContext)] && options.shufflingContext;
+    int bits = paused | playing << 1 | loading << 2 | shuffling << 3;
+    if (sg_stateSeen && bits == sg_stateBits && sameURI(track, sg_stateTrack) && sameURI(context, sg_stateContext)) return;
+    sg_stateSeen = YES;
+    sg_stateTrack = track;
+    sg_stateContext = context;
+    sg_stateBits = bits;
     for (id<SGPlayerStateObserver> observer in sg_stateObservers.allObjects) [observer playerStateDidChange:state];
 }
 
@@ -72,7 +100,13 @@ id SGPlayer(void) {
 
 %hook _TtC23NowPlaying_PlatformImpl28StatefulPlayerImplementation
 - (void)player:(id)player stateDidChange:(id)state {
-    %orig;
+    if (sg_lens && NSThread.isMainThread && [state isKindOfClass:objc_getClass("SPTPlayerState")]) {
+        sg_platform = self;
+        sg_platformPlayer = player;
+        sg_platformState = state;
+    }
+    id shown = sg_lens && [state isKindOfClass:objc_getClass("SPTPlayerState")] ? sg_lens(state) : state;
+    %orig(player, shown ?: state);
     static dispatch_once_t once;
     dispatch_once(&once, ^{
         SGLog(@"player state: from %@, a %@, on the main thread %d", [player class], [state class], NSThread.isMainThread);

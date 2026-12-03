@@ -8,6 +8,9 @@
 
 SGModSection *SGLyricsSourcesSection(BOOL namingSource) {
     SGModRow *sources = SGPageRow(@"Sources", ^UIViewController *{ return SGLyricsSourcesPage(); });
+    NSMutableArray<NSString *> *providerNames = [NSMutableArray array];
+    for (SGLyricsProvider *provider in SGLyricsAllProviders()) if (provider.name.length) [providerNames addObject:provider.name];
+    sources.searchAliases = providerNames;
     sources.value = ^NSString *{
         // The first one asked and how many follow it, short enough to sit beside the title.
         NSArray<NSString *> *order = SGLyricsOrder();
@@ -39,6 +42,12 @@ SGModRow *SGLockScreenLyricsRow(void) {
     return SGOptionRow(@"Lock screen lyrics", @"Current line in place of the artist", SGKeyLockScreenLyrics);
 }
 
+SGModRow *SGLockScreenTranslationRow(void) {
+    SGModRow *row = SGOptionRow(@"Lock screen translation", @"The line's translation in its place, when the lyrics have one", SGKeyLockScreenTranslation);
+    row.waitsOn = SGKeyLockScreenLyrics;
+    return row;
+}
+
 SGModRow *SGLyricsTranslationLanguageRow(void) {
     SGModRow *row = SGChoiceRow(@"Translation language", nil, SGKeyLyricsTranslationLanguage, SGLyricsTranslationLanguageNames(), 0);
     row.choiceFooter = @"A language brings Musixmatch's community translations to lyrics that have none, "
@@ -51,6 +60,15 @@ SGModRow *SGLyricsTranslationLanguageRow(void) {
 // Only the redesign's lyrics view draws it, and every one there is redrawn as the switch flips.
 SGModRow *SGLyricsRomanisedRow(void) {
     SGModRow *row = SGOptionRow(@"Romanized lyrics", @"Lines in other alphabets, again in Latin letters", SGKeyLyricsRomanised);
+    row.changed = ^(BOOL on) {
+        [NSNotificationCenter.defaultCenter postNotificationName:SGLyricsRomanisedDidChangeNotification object:nil];
+    };
+    return row;
+}
+
+SGModRow *SGLyricsRomanisedReplaceRow(void) {
+    SGModRow *row = SGOptionRow(@"In place of original", @"Show the Latin letters instead of the original script", SGKeyLyricsRomanisedReplace);
+    row.waitsOn = SGKeyLyricsRomanised;
     row.changed = ^(BOOL on) {
         [NSNotificationCenter.defaultCenter postNotificationName:SGLyricsRomanisedDidChangeNotification object:nil];
     };

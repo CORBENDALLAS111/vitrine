@@ -28,6 +28,7 @@
 // Transcript, See all episodes -- and only the paint is taken off it; AlbumHeader.x and AlbumSections.x
 // look for the album's own elements and find none of them there.
 #import "Core/SGCore.h"
+#import "Redesigned/Pages/Pages.h"
 #import "Redesigned/Kit/SGRKit.h"
 #import "Album.h"
 
@@ -40,22 +41,57 @@ static char kFieldKey;
 
 #pragma mark - the page
 
+// Where a cell of a list is: the page it is on, and whether it is a row of the page's own list rather than a card
+// inside one of its carousels -- a card is a cell of the same class, and the row that carries the carousel decides
+// for it (Artist/ArtistSections.x). Worked out once the cell is in a window and kept on it, since a cell never
+// leaves its list nor the list its page; every cell of the class asks on every pass, Home's and Search's included.
+@interface SGRAlbumPlace : NSObject
+@property (nonatomic, weak) UIView *page;
+@property (nonatomic) BOOL pageCell;
+// pagesFound when no page was found: a cell measured before Spotify names its page looks again once one turns up.
+@property (nonatomic) NSInteger pagesFound;
+@end
+
+@implementation SGRAlbumPlace
+@end
+
+static char kPlaceKey;
+static NSInteger pagesFound;
+static __weak UIView *lastPage;
+
+static SGRAlbumPlace *placeOf(UIView *cell) {
+    SGRAlbumPlace *place = objc_getAssociatedObject(cell, &kPlaceKey);
+    if (place.page || (place && place.pagesFound == pagesFound)) return place;
+    place = [SGRAlbumPlace new];
+    BOOL nested = NO;
+    for (UIView *v = cell; v; v = v.superview) {
+        if (v != cell && [v isKindOfClass:UICollectionViewCell.class]) nested = YES;
+        if ([v.accessibilityIdentifier isEqualToString:kPageIdentifier]) {
+            place.page = v;
+            place.pageCell = !nested;
+            break;
+        }
+    }
+    if (place.page && place.page != lastPage) {
+        lastPage = place.page;
+        pagesFound++;
+    }
+    place.pagesFound = pagesFound;
+    if (cell.window) objc_setAssociatedObject(cell, &kPlaceKey, place, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    return place;
+}
+
 UIView *SGRAlbumPageOf(UIView *view) {
+    if ([view isKindOfClass:UICollectionViewCell.class]) return placeOf(view).page;
     for (UIView *v = view; v; v = v.superview) {
         if ([v.accessibilityIdentifier isEqualToString:kPageIdentifier]) return v;
     }
     return nil;
 }
 
-// A cell of the page's own list rather than a card inside one of its carousels: a card is a cell of the
-// same class, and the row that carries the carousel decides for it (Artist/ArtistSections.x). So the walk
-// up to the page stops at the first cell it meets on the way.
 static BOOL isPageCell(UIView *cell) {
-    for (UIView *v = cell.superview; v; v = v.superview) {
-        if ([v isKindOfClass:UICollectionViewCell.class]) return NO;
-        if ([v.accessibilityIdentifier isEqualToString:kPageIdentifier]) return YES;
-    }
-    return NO;
+    SGRAlbumPlace *place = placeOf(cell);
+    return place.pageCell && place.page;
 }
 
 #pragma mark - the page's field
@@ -108,6 +144,7 @@ static SGRArtworkField *fieldIn(UIView *page) {
     if (field.superview != page) [page insertSubview:field atIndex:0];
     else if (page.subviews.firstObject != field) [page sendSubviewToBack:field];
     if (!CGRectEqualToRect(field.frame, page.bounds)) field.frame = page.bounds;
+    SGRAlbumClearNavigationBar(page);
 }
 %end
 
@@ -138,6 +175,97 @@ static void clearCards(UIView *cell) {
     });
 }
 
+// Episode navigation chips are not Encore_ChipsKit's ChipView. The phone
+// tree shows NavChipView > its full-size rounded UIView > the label/chevron.
+// Keep that native navigation control and replace only its grey backing.
+static char kEpisodeNavChipGlass;
+static void dressEpisodeNavChip(UIView *chip) {
+    if (!chip.window || ![chip.accessibilityIdentifier hasPrefix:@"Components.UI.NavChip."]) return;
+    BOOL navigation = NO, episode = NO;
+    for (UIView *v = chip.superview; v; v = v.superview) {
+        if ([v.accessibilityIdentifier isEqualToString:@"Components.UI.NavigationChips"]) navigation = YES;
+        if ([NSStringFromClass(v.class) containsString:@"EpisodePage_ModernEpisodePageImpl"]) episode = YES;
+        if ([v.accessibilityIdentifier isEqualToString:kPageIdentifier]) break;
+    }
+    if (!navigation || !episode || !SGRAlbumPageOf(chip)) return;
+    CGSize size = chip.bounds.size;
+    if (size.width < 1 || size.height < 1) return;
+    UIView *fill = nil;
+    for (UIView *sub in chip.subviews) {
+        if ([sub isMemberOfClass:UIView.class] && sub.layer.cornerRadius > 0 &&
+            CGSizeEqualToSize(sub.bounds.size, size)) { fill = sub; break; }
+    }
+    if (!fill) return;
+    SGRGlassChip(chip, fill, NO, &kEpisodeNavChipGlass);
+    SGRHoldClear(fill);
+    fill.opaque = NO;
+    fill.layer.opaque = NO;
+}
+
+// Podcast episode comments: the device tree shows comments-card >
+// container-stack-view, with opaque #282828 header and body bands. Dress
+// that card and its separate comment affordance; leave avatars and actions native.
+static char kCommentsCardGlass, kCommentsPreviewFieldGlass;
+
+// The preview row paints three nested grey bands: the actual CommentRowView
+// and the plain spacers above and below it. Clear those only inside the card;
+// do not clear avatars, reaction pills, moderation labels or the full chat.
+static void clearPreviewCommentRow(UIView *body) {
+    if (!body.window || ![NSStringFromClass(body.class) isEqualToString:@"_TtCOO27PodcastInteractivity_ECMKit10CommentRow2UI14CommentRowView"]) return;
+    UIView *band = body.superview;
+    if (![band.superview.accessibilityIdentifier isEqualToString:@"Components.UI.CommentRow"]) return;
+    BOOL preview = NO;
+    for (UIView *v = band.superview; v; v = v.superview) {
+        if ([v.accessibilityIdentifier isEqualToString:@"comments-card"]) { preview = YES; break; }
+    }
+    if (!preview || !SGRAlbumPageOf(body)) return;
+    for (UIView *v in band.subviews) {
+        BOOL spacer = [v isMemberOfClass:UIView.class] && v.bounds.size.height > 1 &&
+            v.bounds.size.height <= 16.5 && fabs(v.bounds.size.width - body.bounds.size.width) < 1;
+        if ((v == body || spacer) && SGRIsSheetSurface(v.layer.backgroundColor)) {
+            v.backgroundColor = UIColor.clearColor;
+            v.opaque = NO;
+            v.layer.opaque = NO;
+        }
+    }
+}
+static void dressCommentsStack(UIView *stack) {
+    if (!stack.window || ![stack.accessibilityIdentifier isEqualToString:@"container-stack-view"] ||
+        ![stack.superview.accessibilityIdentifier isEqualToString:@"comments-card"] ||
+        stack.bounds.size.width < 1 || stack.bounds.size.height < 1 || !SGRAlbumPageOf(stack)) return;
+    if (SGRIsSheetSurface(stack.layer.backgroundColor)) stack.backgroundColor = UIColor.clearColor;
+    stack.opaque = NO;
+    stack.layer.opaque = NO;
+    CGFloat radius = stack.layer.cornerRadius > 0 ? stack.layer.cornerRadius : 16;
+    UIView *glass = SGRGlassPaneIn(stack, &kCommentsCardGlass, radius);
+    if (!glass) return;
+    SGRDimSheetGlass(glass, 0.30);
+    for (UIView *band in stack.subviews) {
+        if (band == glass || band.bounds.size.width < stack.bounds.size.width * SGRSheetBandShare) continue;
+        if (SGRIsSheetSurface(band.layer.backgroundColor)) band.backgroundColor = UIColor.clearColor;
+        band.opaque = NO;
+        band.layer.opaque = NO;
+    }
+    SGForEachView(stack, ^(UIView *view) { clearPreviewCommentRow(view); });
+    UIView *field = SGRFindByIdentifier(stack, @"comment-textfield", NULL);
+    if (field && field.bounds.size.width > 1 && field.bounds.size.height > 1) {
+        SGRGlassFillBox(field, &kCommentsPreviewFieldGlass, YES);
+        SGRHoldClear(field);
+        field.opaque = NO;
+        field.layer.opaque = NO;
+    }
+}
+
+static void dressEpisodeComments(UIView *cell) {
+    if (!SGBelowiOS26() || !SGUseLegacyGlass()) return;
+    UIView *card = SGRFindByIdentifier(cell, @"comments-card", NULL);
+    if (!card) return;
+    UIView *stack = SGRFindByIdentifier(card, @"container-stack-view", NULL);
+    if (!stack) return;
+    dressCommentsStack(stack);
+    SGRWatchLayout(stack, ^(UIView *view) { dressCommentsStack(view); });
+}
+
 // Every cell of the list paints the base surface too, and the repaint hook misses it: a cell is painted
 // before it is inside the page, and a reused one brings its old paint with it. On the episode page the
 // Episode Transcript row, the empty section under it and the rule under that sat on black bands (device,
@@ -146,10 +274,34 @@ static void clearCards(UIView *cell) {
 - (void)layoutSubviews {
     %orig;
     UIView *cell = (UIView *)self;
-    if (isPageCell(cell)) SGRClearCellPaint(cell);
+    if (isPageCell(cell)) {
+        SGRClearCellPaint(cell);
+        dressEpisodeComments(cell);
+    }
     if (SGRAlbumPageOf(cell)) clearCards(cell);
 }
 %end
+
+// A header the list pins above its rows is a supplementary view, not a cell: a show's "Newest • All Episodes"
+// filter (Components.UI.SortAndFilterHeading, #000000) stayed a black band across the field. Cleared the same
+// way a cell is.
+%hook _TtC12Element_List21SupplementaryItemView
+- (void)layoutSubviews {
+    %orig;
+    UIView *view = (UIView *)self;
+    if (isPageCell(view)) SGRClearCellPaint(view);
+}
+%end
+
+void SGRAlbumClearNavigationBar(UIView *page) {
+    UIResponder *responder = page;
+    while (responder && !([responder isKindOfClass:UIViewController.class]
+                          && [((UIViewController *)responder).parentViewController isKindOfClass:UINavigationController.class]))
+        responder = responder.nextResponder;
+    UIViewController *host = (UIViewController *)responder;
+    if (!host) return;
+    SGRClearPageNavigationAppearance(host);
+}
 
 %ctor {
     // Registered whatever the switch says: the flag rows elsewhere lock to these while it is on.
@@ -163,14 +315,22 @@ static void clearCards(UIView *cell) {
         @"ios-album-albumfeatureproperties-impl.share_in_action_row_enabled": @NO,
         // A row is a title and its artists. The video badge is neither.
         @"ios-creativeworkcommons-retrievalrow-impl.track_video_indicator_enabled": @NO,
-        // Spotify's cover square is concealed on both pages this covers, so there is nothing left to tilt.
+        // On the album page Spotify's cover square is always concealed, the redesign drawing its own; on the playlist
+        // page it is too unless Full bleed covers is off, and then it stays square and still, as in the Music app.
         @"ios-creativeworkcommons-cover-art-tilt-configuration-kit.album_playlist_and_podcast_pages_enabled": @NO,
     });
     if (!SGRedesignedUI()) return;
     %init;
+    if (SGBelowiOS26() && SGUseLegacyGlass()) {
+        Class chip = SGRSwiftClass(@"EncoreConsumerMobile_BaseKit", @"NavChipView");
+        SGRPassView(chip, ^(UIView *view) { dressEpisodeNavChip(view); });
+        Class commentRow = NSClassFromString(@"_TtCOO27PodcastInteractivity_ECMKit10CommentRow2UI14CommentRowView");
+        SGRPassView(commentRow, ^(UIView *view) { clearPreviewCommentRow(view); });
+    }
     SGRequireClasses(@[
         @"_TtC28CreativeWorkPlatform_PageKit24CreativeWorkTemplateView",
         @"_TtC32CreativeWorkPlatform_TemplateKit28CreativeWorkTemplateListView",
         @"_TtC12Element_List18CollectionViewCell",
+        @"_TtC12Element_List21SupplementaryItemView",
     ]);
 }

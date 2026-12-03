@@ -16,12 +16,18 @@
 @property (nonatomic) BOOL flag;
 @property (nonatomic) BOOL forceOff;
 @property (nonatomic, copy) UIViewController *(^page)(void);
+// Search walks only explicitly indexed settings pages, never arbitrary page factories (updates,
+// file lists, reports, etc.). Aliases describe controls on custom pages without opening them.
+@property (nonatomic) BOOL searchChildren;
+@property (nonatomic, copy) NSArray<NSString *> *searchAliases;
+@property (nonatomic, copy) NSArray<NSString *> *searchTerms;
 @property (nonatomic, copy) NSString *(^value)(void);
 @property (nonatomic, copy) void (^action)(void);
 @property (nonatomic, copy) NSString *warning;
 @property (nonatomic, copy) void (^changed)(BOOL on);   // after the switch is stored; the page reloads
 @property (nonatomic, strong) UIColor *color;   // title, subtitle and symbol, for a warning row
 @property (nonatomic, copy) NSString *symbol;
+@property (nonatomic) BOOL forceTile; // Show a tile for this row independently of the page.
 @property (nonatomic, strong) UIColor *tint;   // the square under the symbol, gray when nil (SGWithTile)
 // A switch row that changes the whole app draws SGGlowSwitch instead of a UISwitch.
 @property (nonatomic) BOOL glows;
@@ -50,6 +56,11 @@
 @property (nonatomic, copy) NSArray<NSString *> *menu;
 // A small rounded square of this color before the row's value.
 @property (nonatomic, copy) UIColor *(^swatch)(void);
+// A segmented row's (SGSegmentRow): its segment names, index getter and setter, and optional color picker action.
+@property (nonatomic, copy) NSArray<NSString *> *segments;
+@property (nonatomic, copy) NSInteger (^segmentIndex)(void);
+@property (nonatomic, copy) void (^setSegmentIndex)(NSInteger index);
+@property (nonatomic, copy) void (^colorAction)(void);
 // One of a few rows picked from on the page itself (an action row each): a checkmark against it while this answers
 // YES, read as the row is drawn, so its action reloads the table.
 @property (nonatomic, copy) BOOL (^checked)(void);
@@ -67,6 +78,11 @@
 - (void)refreshVisibility;
 // Rows draw their symbol on a colored tile; off, the default, they show none. Mod Settings' main page has them.
 @property (nonatomic) BOOL tiles;
+// The root settings search reads the same descriptors the page draws, without loading its view.
+@property (nonatomic, readonly) NSArray<SGModSection *> *settingsSections;
+- (void)replaceSettingsSections:(NSArray<SGModSection *> *)sections;
+- (void)revealSettingRow:(SGModRow *)row;
+- (void)updateSettingsInsets;
 @end
 
 // The intro of every page whose switches the hooks read at launch.
@@ -88,6 +104,8 @@ SGModRow *SGActionRow(NSString *title, NSString *subtitle, void (^action)(void))
 // Red, with a warning symbol: something is wrong and tapping the row says what to do about it.
 SGModRow *SGWarningRow(NSString *title, NSString *subtitle, void (^action)(void));
 SGModRow *SGPageRow(NSString *title, UIViewController *(^page)(void));
+// A side-effect-free SGModPage factory that may also be used to read its setting descriptors.
+SGModRow *SGIndexedPageRow(NSString *title, UIViewController *(^page)(void));
 // A setting picked from a list of names, stored under `key` as the index into it: the row reads the
 // name of the current one out and opens a list of them, a checkmark against that one.
 SGModRow *SGChoiceRow(NSString *title, NSString *subtitle, NSString *key, NSArray<NSString *> *choices, NSInteger fallback);
@@ -96,6 +114,9 @@ SGModRow *SGChoiceRow(NSString *title, NSString *subtitle, NSString *key, NSArra
 // changes applies while it is dragged. `subtitle` may be nil.
 SGModRow *SGSliderRow(NSString *title, NSString *subtitle, double minimum, double maximum, double step,
                       double (^get)(void), void (^set)(double value), NSString *(^format)(double value));
+// A setting picked from a segmented control under the row's title, with an optional color swatch button.
+SGModRow *SGSegmentRow(NSString *title, NSString *subtitle, NSArray<NSString *> *segments,
+                       NSInteger (^get)(void), void (^set)(NSInteger index));
 // A setting picked from a short list without leaving the page: the value is a button whose pull-down menu
 // lists `choices`, a checkmark against the one `value` reads, and picking one runs `chosen` with its index,
 // after which the page reads every row again.
@@ -112,3 +133,5 @@ SGModSection *SGNotedSection(NSString *title, NSArray<SGModRow *> *rows, NSStrin
 SGModRow *SGWithSymbol(SGModRow *row, NSString *symbol);
 // The same on a tile of `color`, the way Settings colors the icon of each of its rows.
 SGModRow *SGWithTile(SGModRow *row, NSString *symbol, UIColor *color);
+
+BOOL SGModRowIsWaiting(SGModRow *row, NSArray<SGModSection *> *sections);

@@ -1,5 +1,141 @@
 # Changelog
 
+## [1.0.0-beta.18](https://github.com/My-Name-Is-Jeff/vitrine/compare/v1.0.0-beta.17...v1.0.0-beta.18) (2026-12-03)
+
+
+### Features
+
+* add likely-works support for Spotify 9.2.2 ([#232](https://github.com/My-Name-Is-Jeff/vitrine/issues/232)) ([95f475e](https://github.com/My-Name-Is-Jeff/vitrine/commit/95f475e8bfbd25ff8f14416b5511cc0dee4ab4ef))
+* below iOS 26 Legacy Glass draws one directional rim and a clearer held switch thumb ([#237](https://github.com/My-Name-Is-Jeff/vitrine/issues/237)) ([88c8919](https://github.com/My-Name-Is-Jeff/vitrine/commit/88c89199ca12cb222d54d04729da00f943f4a7d3))
+* below iOS 26 the redesign gets its own Legacy Glass dropdown menus ([#241](https://github.com/My-Name-Is-Jeff/vitrine/issues/241)) ([7595569](https://github.com/My-Name-Is-Jeff/vitrine/commit/759556986fc5664076e35f749a727a0a9137fbff))
+* below iOS 26 the redesigned tab bar is rebuilt as Legacy Glass Tab Bar 2.0 ([#238](https://github.com/My-Name-Is-Jeff/vitrine/issues/238)) ([f2363d9](https://github.com/My-Name-Is-Jeff/vitrine/commit/f2363d90833da28577fc5bdc9284720da8e641cf))
+* group header controls and restore them with the menu ([#242](https://github.com/My-Name-Is-Jeff/vitrine/issues/242)) ([3fbeed9](https://github.com/My-Name-Is-Jeff/vitrine/commit/3fbeed938deb149841bdee61a21b5befdab2b41f))
+* open Library Create actions from the header button ([#243](https://github.com/My-Name-Is-Jeff/vitrine/issues/243)) ([d69f243](https://github.com/My-Name-Is-Jeff/vitrine/commit/d69f243219a0f42dcc7ad6f783e7996e677de513))
+* **player:** dynamically update AirPlay icon depending on audio route ([#229](https://github.com/My-Name-Is-Jeff/vitrine/issues/229)) ([3b0f9dc](https://github.com/My-Name-Is-Jeff/vitrine/commit/3b0f9dc9965bfa7fd51583edfbf5bbe51c1acca4))
+* **player:** remember explicit speed and pitch ([#234](https://github.com/My-Name-Is-Jeff/vitrine/issues/234)) ([b3c0d11](https://github.com/My-Name-Is-Jeff/vitrine/commit/b3c0d118eaa4d951f4bf11d30624302374ee4346))
+* **search:** add the optional Spotify Codes camera ([#235](https://github.com/My-Name-Is-Jeff/vitrine/issues/235)) ([82c3c20](https://github.com/My-Name-Is-Jeff/vitrine/commit/82c3c208cac28c0e831721cbeed7e0616d1ffced))
+* **settings:** add pull-to-reveal search ([#233](https://github.com/My-Name-Is-Jeff/vitrine/issues/233)) ([fc62a31](https://github.com/My-Name-Is-Jeff/vitrine/commit/fc62a31e22ab79c4760a156e69fd2a420b1f5e20))
+* **songdna:** enable the SongDNA card on Free ([#262](https://github.com/My-Name-Is-Jeff/vitrine/issues/262)) ([dfacb90](https://github.com/My-Name-Is-Jeff/vitrine/commit/dfacb909259fe93046c6af4a5394ed4f8f8a2ebe))
+* Spoof Premium switches music videos on ([#267](https://github.com/My-Name-Is-Jeff/vitrine/issues/267)) ([2f4622c](https://github.com/My-Name-Is-Jeff/vitrine/commit/2f4622cab3a8c616cb4a82f141e009e8c104307e))
+* Spotify 9.2.4 joins the versions that likely work ([#269](https://github.com/My-Name-Is-Jeff/vitrine/issues/269)) ([8e08c40](https://github.com/My-Name-Is-Jeff/vitrine/commit/8e08c40a88b158a6b697f839bf8c35bb1db3c8ac))
+* the queue shows the AI DJ's upcoming tracks, with reordering, removal and a Next DJ Set button ([#227](https://github.com/My-Name-Is-Jeff/vitrine/issues/227)) ([439867e](https://github.com/My-Name-Is-Jeff/vitrine/commit/439867e239100390a27ad0c03f6a95f23c19e3ec))
+* use New Music Friday artwork for the Home ring ([#251](https://github.com/My-Name-Is-Jeff/vitrine/issues/251)) ([05def88](https://github.com/My-Name-Is-Jeff/vitrine/commit/05def88ddfbb5f2bdaf398b985c53fbd5595cd2f))
+
+
+### Fixes
+
+* animate Chrome menus from the source corner below iOS 26 ([#261](https://github.com/My-Name-Is-Jeff/vitrine/issues/261)) ([4921a5a](https://github.com/My-Name-Is-Jeff/vitrine/commit/4921a5a4b4a6ba5cf227db46c0d7e547f0fcae9c))
+* below iOS 26 artist and browse pages keep floating glass ([#255](https://github.com/My-Name-Is-Jeff/vitrine/issues/255)) ([68a2602](https://github.com/My-Name-Is-Jeff/vitrine/commit/68a2602368524a3bda51421c29084b4b4db15dcc))
+* below iOS 26 Campfire chat and its pickers use glass ([#253](https://github.com/My-Name-Is-Jeff/vitrine/issues/253)) ([b414a59](https://github.com/My-Name-Is-Jeff/vitrine/commit/b414a599cc7ca82a6dd568dce92b3c4139babe93))
+* below iOS 26 Create and playlist tools keep glass on their controls ([#248](https://github.com/My-Name-Is-Jeff/vitrine/issues/248)) ([5fd3994](https://github.com/My-Name-Is-Jeff/vitrine/commit/5fd39946534710c5c6e0a390b96933875144ed25))
+* below iOS 26 Home follows its active filter and Friday feed ([#252](https://github.com/My-Name-Is-Jeff/vitrine/issues/252)) ([3c9f528](https://github.com/My-Name-Is-Jeff/vitrine/commit/3c9f528f45c8ba90d32b5b1aad153af6dd207f63))
+* below iOS 26 Library scrolls behind its floating header ([#246](https://github.com/My-Name-Is-Jeff/vitrine/issues/246)) ([9b8592f](https://github.com/My-Name-Is-Jeff/vitrine/commit/9b8592fa12e2b297fc598429e95c6fadd0a4020d))
+* below iOS 26 mod and account pages share glass navigation ([#245](https://github.com/My-Name-Is-Jeff/vitrine/issues/245)) ([910a4ed](https://github.com/My-Name-Is-Jeff/vitrine/commit/910a4ed2f679d7429affdd7a0cefdb17506831d4))
+* below iOS 26 podcast comments and reactions use Legacy Glass ([#250](https://github.com/My-Name-Is-Jeff/vitrine/issues/250)) ([2bcf00f](https://github.com/My-Name-Is-Jeff/vitrine/commit/2bcf00f5824ff0e203ee9b13b6ebd2da8c62c934))
+* below iOS 26 Queue glass follows the sheet and toast layout ([#249](https://github.com/My-Name-Is-Jeff/vitrine/issues/249)) ([94c285e](https://github.com/My-Name-Is-Jeff/vitrine/commit/94c285e86a793d4bebab3debf285826f53d1b02a))
+* below iOS 26 Search, playlist actions and Spotify Codes use consistent glass ([#247](https://github.com/My-Name-Is-Jeff/vitrine/issues/247)) ([a86dde3](https://github.com/My-Name-Is-Jeff/vitrine/commit/a86dde371f81d7dadaa83a157cb37b33086f6c53))
+* below iOS 26 Share and the share-card editor keep their glass ([#254](https://github.com/My-Name-Is-Jeff/vitrine/issues/254)) ([7f595af](https://github.com/My-Name-Is-Jeff/vitrine/commit/7f595af2be3a897800ab7eba9a64151037539b9e))
+* below iOS 26 the mini player keeps its glass through the player transition ([#239](https://github.com/My-Name-Is-Jeff/vitrine/issues/239)) ([d08132d](https://github.com/My-Name-Is-Jeff/vitrine/commit/d08132d589fc32e3387aa44f61e958d77af4523c))
+* Hide ads and Hide upsells cover Spotify 9.2.2's new flags ([#257](https://github.com/My-Name-Is-Jeff/vitrine/issues/257)) ([0b3c786](https://github.com/My-Name-Is-Jeff/vitrine/commit/0b3c7864ea433e8dcf99a2354e405993b28a5438))
+* Hide upsells drops the in-app messages that sell Premium ([#263](https://github.com/My-Name-Is-Jeff/vitrine/issues/263)) ([0a1b837](https://github.com/My-Name-Is-Jeff/vitrine/commit/0a1b8373e88d7250652492fe98705728acdbc182))
+* keep redesigned entity bars and album rows aligned ([#244](https://github.com/My-Name-Is-Jeff/vitrine/issues/244)) ([0ec90ee](https://github.com/My-Name-Is-Jeff/vitrine/commit/0ec90ee58b2a569415f0bea8d3a0196ebec2faaa))
+* match Next DJ Set to Queue controls in Legacy Glass ([#260](https://github.com/My-Name-Is-Jeff/vitrine/issues/260)) ([c74ebde](https://github.com/My-Name-Is-Jeff/vitrine/commit/c74ebdeff0302ed447928f61afad298e90f96f3e))
+* **player:** add “Color the device button” option for uniform color Apple Music-style footer ([#266](https://github.com/My-Name-Is-Jeff/vitrine/issues/266)) ([c119d35](https://github.com/My-Name-Is-Jeff/vitrine/commit/c119d353c7a6cfee5cf4fcafca8f401cb8694560))
+* **redesign:** restore the lyrics glyph states ([#236](https://github.com/My-Name-Is-Jeff/vitrine/issues/236)) ([9250367](https://github.com/My-Name-Is-Jeff/vitrine/commit/925036779f64e03d555e2c62972cdcc4c7873d1b))
+* Spoof Premium, player gestures, artist skip and the Free player work on Spotify 9.2.4 ([#268](https://github.com/My-Name-Is-Jeff/vitrine/issues/268)) ([0847ccc](https://github.com/My-Name-Is-Jeff/vitrine/commit/0847ccc4a24c57ba504de5f25afe1208121499ff))
+
+## [1.0.0-beta.17](https://github.com/My-Name-Is-Jeff/vitrine/compare/v1.0.0-beta.16...v1.0.0-beta.17) (2026-11-22)
+
+
+### Features
+
+* a page's ⋯ menu opens on the rows that page or its kind had last, with the quick row and every row's icon, and the AI DJ's ⋯ opens the system menu ([#154](https://github.com/My-Name-Is-Jeff/vitrine/issues/154)) ([5e99da8](https://github.com/My-Name-Is-Jeff/vitrine/commit/5e99da8f3df61d9df97adf85ec46fc4ff519f94e))
+* below iOS 26 alerts and Spotify's white dialogs come up as a glass card ([#208](https://github.com/My-Name-Is-Jeff/vitrine/issues/208)) ([0babe30](https://github.com/My-Name-Is-Jeff/vitrine/commit/0babe302cb09524543652631c7e8f7fc6afc653a))
+* below iOS 26 the album, artist and profile pages, SongDNA and Create cover art are on glass ([#214](https://github.com/My-Name-Is-Jeff/vitrine/issues/214)) ([78a2cfa](https://github.com/My-Name-Is-Jeff/vitrine/commit/78a2cfa233ba8c49e976a21b01d865c60a7b959c))
+* below iOS 26 the Library, Search and Home headers float on glass ([#213](https://github.com/My-Name-Is-Jeff/vitrine/issues/213)) ([dd78242](https://github.com/My-Name-Is-Jeff/vitrine/commit/dd78242557e49d7edb69b90bfec7fb73df62e346))
+* below iOS 26 the pages under UIKit's own bar get glass back and title buttons, and Mod Settings' pages the same ([#211](https://github.com/My-Name-Is-Jeff/vitrine/issues/211)) ([2a4693a](https://github.com/My-Name-Is-Jeff/vitrine/commit/2a4693a407dff5d15b40ef696aef90b17aaf99fe))
+* below iOS 26 the playlist's pages are on glass: its bar, Find, Edit, Add songs and the mixing editor ([#212](https://github.com/My-Name-Is-Jeff/vitrine/issues/212)) ([4844a66](https://github.com/My-Name-Is-Jeff/vitrine/commit/4844a664ce1ba6613b34b3e28d605d3a409571d2))
+* below iOS 26 the redesign's sheets, menus, toasts and tooltips are on glass ([#210](https://github.com/My-Name-Is-Jeff/vitrine/issues/210)) ([4cbc88e](https://github.com/My-Name-Is-Jeff/vitrine/commit/4cbc88ef3fec1a8e15edd31174293b8f925adce1))
+* below iOS 26 the redesign's switches and Speed and pitch's slider thumbs are iOS 26's glass ([#209](https://github.com/My-Name-Is-Jeff/vitrine/issues/209)) ([7b9cd1a](https://github.com/My-Name-Is-Jeff/vitrine/commit/7b9cd1a5c97b8df04a09c0d68f10124d92911963))
+* below iOS 26 the redesign's tab bar is a glass capsule of its own, with the minimized row and the now playing card in it ([#207](https://github.com/My-Name-Is-Jeff/vitrine/issues/207)) ([27a9f48](https://github.com/My-Name-Is-Jeff/vitrine/commit/27a9f4822e63597b146cb362be87d9bdfcb316b7))
+* below iOS 26 with a jailbreak the lock screen's large cover puts the song's lyrics over the Canvas, with a button between them ([#193](https://github.com/My-Name-Is-Jeff/vitrine/issues/193)) ([1e1dac7](https://github.com/My-Name-Is-Jeff/vitrine/commit/1e1dac7614a6cae5cb282b5a75413a7b1b4aa0c7))
+* Legacy Liquid Glass below iOS 26, a switch in Appearance that draws the redesign's glass panes as an approximation of iOS 26's ([#206](https://github.com/My-Name-Is-Jeff/vitrine/issues/206)) ([3024aed](https://github.com/My-Name-Is-Jeff/vitrine/commit/3024aed2ce30988cae570049ee855815b3479ef1))
+* Music Haptics everywhere and lock screen Canvas below iOS 26 on a jailbreak ([#166](https://github.com/My-Name-Is-Jeff/vitrine/issues/166)) ([2f1f158](https://github.com/My-Name-Is-Jeff/vitrine/commit/2f1f1580bb681c5856ee31467092eae423373fee))
+* **navigation:** include private Apple SF Symbols in symbol search ([#219](https://github.com/My-Name-Is-Jeff/vitrine/issues/219)) ([58efe25](https://github.com/My-Name-Is-Jeff/vitrine/commit/58efe259f3bb23d86bac4a0f59cfda127411b8bd))
+* on Fridays Home's pill wears a turning ring of pinks and purples, and the DJ card keeps what the DJ says ([#155](https://github.com/My-Name-Is-Jeff/vitrine/issues/155)) ([83eb3f0](https://github.com/My-Name-Is-Jeff/vitrine/commit/83eb3f0a9977d3b9e55c0c29f4a438035ee9d14a))
+* **player:** center back and next when shuffle and repeat are hidden ([#162](https://github.com/My-Name-Is-Jeff/vitrine/issues/162)) ([#174](https://github.com/My-Name-Is-Jeff/vitrine/issues/174)) ([fc64dc7](https://github.com/My-Name-Is-Jeff/vitrine/commit/fc64dc74cf1bf6d29f0161d3bc4d79a7155b3ad0))
+* **sponsorblock:** add SponsorBlock for podcast episodes ([#189](https://github.com/My-Name-Is-Jeff/vitrine/issues/189)) ([d48c5f3](https://github.com/My-Name-Is-Jeff/vitrine/commit/d48c5f3b57864df2bfa0f5cc736f42f819b86299))
+* Spotify's icons in the redesigned player and the AI DJ's footer, and the DJ button as a waveform ([#180](https://github.com/My-Name-Is-Jeff/vitrine/issues/180)) ([9e8b308](https://github.com/My-Name-Is-Jeff/vitrine/commit/9e8b3080bb81b73404d69c90c57ac3d6caec3ac4))
+* the lyrics' Karaoke mic is off by default below iOS 18, where Karaoke cannot run ([#179](https://github.com/My-Name-Is-Jeff/vitrine/issues/179)) ([04ee3fc](https://github.com/My-Name-Is-Jeff/vitrine/commit/04ee3fc1e5d2d25428720bd5331ae6c0b7069668))
+
+
+### Fixes
+
+* **album:** stretch the header artwork on overscroll instead of leaving a gap ([#169](https://github.com/My-Name-Is-Jeff/vitrine/issues/169)) ([#176](https://github.com/My-Name-Is-Jeff/vitrine/issues/176)) ([21d4686](https://github.com/My-Name-Is-Jeff/vitrine/commit/21d46863ce5a0b4e1afccead90d0a585172afd7c))
+* below iOS 26 the tab bar stays where it is while the player opens and closes ([#225](https://github.com/My-Name-Is-Jeff/vitrine/issues/225)) ([f6f519b](https://github.com/My-Name-Is-Jeff/vitrine/commit/f6f519b0300adef466a879feb1680505e010d165))
+* close only the DJ region dialog, matched by its exact title ([#203](https://github.com/My-Name-Is-Jeff/vitrine/issues/203)) ([cd7ace6](https://github.com/My-Name-Is-Jeff/vitrine/commit/cd7ace640513e02e398f1fa9f8f2e29d07aa8eac))
+* four crash, watchdog and player layout fixes ([#147](https://github.com/My-Name-Is-Jeff/vitrine/issues/147)) ([e033415](https://github.com/My-Name-Is-Jeff/vitrine/commit/e033415411e9ae0c7c5033377f4b62d8d837a9ac))
+* **haptics:** background Music Haptics under LiveContainer ([#221](https://github.com/My-Name-Is-Jeff/vitrine/issues/221)) ([4a1651d](https://github.com/My-Name-Is-Jeff/vitrine/commit/4a1651d59e1e712c3b82dbbea473fa8a09343ffd))
+* Home no longer crashes at launch below iOS 26 from its feed inset calling itself ([#224](https://github.com/My-Name-Is-Jeff/vitrine/issues/224)) ([1f89ad6](https://github.com/My-Name-Is-Jeff/vitrine/commit/1f89ad6b4162d8e616b290d020a7ebb3a43c6abe))
+* **lyrics:** resolve Gemini translation hangs, add dynamic model discovery, and improve error guidance ([#185](https://github.com/My-Name-Is-Jeff/vitrine/issues/185)) ([910823a](https://github.com/My-Name-Is-Jeff/vitrine/commit/910823a0f569149c01e480baae8bbc4071395ad1))
+* **lyrics:** survive a null duration from any lyrics source ([#200](https://github.com/My-Name-Is-Jeff/vitrine/issues/200)) ([3d613a8](https://github.com/My-Name-Is-Jeff/vitrine/commit/3d613a8c493b25071fb364d40cb5e3287c0d4fca))
+* **navbar:** match SF Symbol visual size and active variant to tab bar ([#220](https://github.com/My-Name-Is-Jeff/vitrine/issues/220)) ([87adc60](https://github.com/My-Name-Is-Jeff/vitrine/commit/87adc60c2860903e38f3789d30a2e9ae4a7c438b))
+* **navbar:** show the filled icon on the selected tab ([#151](https://github.com/My-Name-Is-Jeff/vitrine/issues/151)) ([#173](https://github.com/My-Name-Is-Jeff/vitrine/issues/173)) ([3476a55](https://github.com/My-Name-Is-Jeff/vitrine/commit/3476a55737d75b5b4f4df2a8b4f4ce6782092e5e))
+* **nowplaying:** match the mini player's width to the tab bar ([#170](https://github.com/My-Name-Is-Jeff/vitrine/issues/170)) ([#175](https://github.com/My-Name-Is-Jeff/vitrine/issues/175)) ([87cf7d4](https://github.com/My-Name-Is-Jeff/vitrine/commit/87cf7d4a64c0a6a1d856374d71546efc09cb1229))
+* the DJ keeps requests and starts without "not available in your country" under Spoof Premium ([#202](https://github.com/My-Name-Is-Jeff/vitrine/issues/202)) ([57b155f](https://github.com/My-Name-Is-Jeff/vitrine/commit/57b155f7db3c1690980d2865666214d4a963e359))
+* the player's Lyrics glyph stays on the footer row when Spotify's AI prompt bar is up ([#228](https://github.com/My-Name-Is-Jeff/vitrine/issues/228)) ([4d71cd5](https://github.com/My-Name-Is-Jeff/vitrine/commit/4d71cd5c94d7bbaf89495daaa3f5759a1e6d2fff))
+* the redesigned player's volume row shows the level right after a launch, not only once it is touched ([#223](https://github.com/My-Name-Is-Jeff/vitrine/issues/223)) ([5c9a686](https://github.com/My-Name-Is-Jeff/vitrine/commit/5c9a6862c7c6db0bd79bbd02c3118798fae33f5e))
+
+## [1.0.0-beta.16](https://github.com/My-Name-Is-Jeff/vitrine/compare/v1.0.0-beta.15...v1.0.0-beta.16) (2026-10-25)
+
+
+### Features
+
+* a 20th Anniversary app icon to pick in Appearance ([#69](https://github.com/My-Name-Is-Jeff/vitrine/issues/69)) ([2c1d860](https://github.com/My-Name-Is-Jeff/vitrine/commit/2c1d8606764d1990a2e35d7637fbab47d360e6e4))
+* a Full bleed covers switch for album and playlist pages ([#123](https://github.com/My-Name-Is-Jeff/vitrine/issues/123)) ([88fd0ea](https://github.com/My-Name-Is-Jeff/vitrine/commit/88fd0ea3ac7781bc0c9408e122f93389ec659597))
+* a switch shows the Top picks heading on the redesigned Home ([#129](https://github.com/My-Name-Is-Jeff/vitrine/issues/129)) ([94d655e](https://github.com/My-Name-Is-Jeff/vitrine/commit/94d655e4396e1fedcbcb4e8c2b6c5d96e85bfb08))
+* Hide the controls can keep the title over the lyrics ([#133](https://github.com/My-Name-Is-Jeff/vitrine/issues/133)) ([80c6d54](https://github.com/My-Name-Is-Jeff/vitrine/commit/80c6d54fda040dbfe292f74aad9ebfd222875439))
+* hide the full screen cover that a tap on the cover opens ([#150](https://github.com/My-Name-Is-Jeff/vitrine/issues/150)) ([69730d1](https://github.com/My-Name-Is-Jeff/vitrine/commit/69730d1b15647976ddcadf150abbd20f16e649e1))
+* Hide upsells and Hide ads cover the flags new in 9.1.94 ([9c89598](https://github.com/My-Name-Is-Jeff/vitrine/commit/9c8959882d0a5dd264cea032cd8a42d6b0403213))
+* Labs shows only the flags this Spotify has, and adds the agent button ([fdc194c](https://github.com/My-Name-Is-Jeff/vitrine/commit/fdc194cbff4d2b2e473e44388e375fc6fd39f7f4))
+* lock screen lyrics can show the line's translation ([#130](https://github.com/My-Name-Is-Jeff/vitrine/issues/130)) ([d5d29a8](https://github.com/My-Name-Is-Jeff/vitrine/commit/d5d29a8edfd927ff8ea10aa06a353d571c411063))
+* **lyrics:** batch translate albums and playlists from the ellipsis menu ([#145](https://github.com/My-Name-Is-Jeff/vitrine/issues/145)) ([0a11c10](https://github.com/My-Name-Is-Jeff/vitrine/commit/0a11c1097c9b0526886789238b9c474e0fb39033))
+* **lyrics:** bump Gemini to 3.8 Flash and add thinking and timeout settings ([#102](https://github.com/My-Name-Is-Jeff/vitrine/issues/102)) ([2890b0d](https://github.com/My-Name-Is-Jeff/vitrine/commit/2890b0ddf4d9a943e758c1f18c80dce34275da1a))
+* **lyrics:** show romanized lyrics in place of original script ([#159](https://github.com/My-Name-Is-Jeff/vitrine/issues/159)) ([0373147](https://github.com/My-Name-Is-Jeff/vitrine/commit/03731476c1fe1ee4d1b3563a3a18d43b9007337a))
+* Made For You's covers are rounded like Home's in the redesign ([#139](https://github.com/My-Name-Is-Jeff/vitrine/issues/139)) ([0ecd8a0](https://github.com/My-Name-Is-Jeff/vitrine/commit/0ecd8a02d10fe59fa237285e7160565f7983af21))
+* Make the karaoke break dots hop at a fixed speed ([#136](https://github.com/My-Name-Is-Jeff/vitrine/issues/136)) ([8d09a5e](https://github.com/My-Name-Is-Jeff/vitrine/commit/8d09a5e3ff5e3c25a722569144fe8321d80ead51))
+* prompt to download missing languages with native sheet and Translate settings fallback ([#105](https://github.com/My-Name-Is-Jeff/vitrine/issues/105)) ([8eebc71](https://github.com/My-Name-Is-Jeff/vitrine/commit/8eebc71cb6c65f232c9568d313977cb11173c188))
+* Redesign volume slider to match the look and feel of iOS 16 and up ([#135](https://github.com/My-Name-Is-Jeff/vitrine/issues/135)) ([b7972c5](https://github.com/My-Name-Is-Jeff/vitrine/commit/b7972c54417a4979dd677d04086a20592fec7651))
+* Spoof Premium adds shuffle settings, smart shuffle in Jams and Automix ([8b4a24b](https://github.com/My-Name-Is-Jeff/vitrine/commit/8b4a24b8a08cbda5eaee3c30abee3ceffd98e29c))
+* Spoof Premium drops more of Free's limits, Hide upsells hides 4 more ([981873c](https://github.com/My-Name-Is-Jeff/vitrine/commit/981873c0df91e5b8e527f9c84aae06bc7a6549bc))
+* Spoof Premium shows the DJ in more countries (experiment) ([69bbefb](https://github.com/My-Name-Is-Jeff/vitrine/commit/69bbefb9f17fa8f6ac0733183c0c4f87271999e2))
+* switches to hide shuffle and repeat on the redesigned player ([#120](https://github.com/My-Name-Is-Jeff/vitrine/issues/120)) ([f08078c](https://github.com/My-Name-Is-Jeff/vitrine/commit/f08078c23549ec30a9415d2d3b6743bbbe391cc9))
+* the mini player docks in a Jam and follows the cover ([#144](https://github.com/My-Name-Is-Jeff/vitrine/issues/144)) ([5c8a87c](https://github.com/My-Name-Is-Jeff/vitrine/commit/5c8a87cafe98f48bd6f6d8ff39ed705c89667752))
+* the player footer uses the Music app's AirPlay and queue glyphs ([#125](https://github.com/My-Name-Is-Jeff/vitrine/issues/125)) ([5af61ba](https://github.com/My-Name-Is-Jeff/vitrine/commit/5af61bad64c9450b3db6ef96fd0b01e537b0dd24))
+* the redesigned Home title can stay at the top as Home scrolls ([#121](https://github.com/My-Name-Is-Jeff/vitrine/issues/121)) ([f531742](https://github.com/My-Name-Is-Jeff/vitrine/commit/f531742f09a03e831244d3fc5b2f3c9df9d0880b))
+
+
+### Fixes
+
+* a local file with no cover does not crash Spotify ([#161](https://github.com/My-Name-Is-Jeff/vitrine/issues/161)) ([29a470f](https://github.com/My-Name-Is-Jeff/vitrine/commit/29a470f23c5b21691903a74944cc8da49e8437c4)), closes [#157](https://github.com/My-Name-Is-Jeff/vitrine/issues/157)
+* an imported LRC file stays the song's lyrics with word timing preferred ([#119](https://github.com/My-Name-Is-Jeff/vitrine/issues/119)) ([4c653dc](https://github.com/My-Name-Is-Jeff/vitrine/commit/4c653dc680337a9280fbba52d1ece1bc03fddc56))
+* crossfade and AutoMix reach the player under Spoof Premium ([#127](https://github.com/My-Name-Is-Jeff/vitrine/issues/127)) ([6908585](https://github.com/My-Name-Is-Jeff/vitrine/commit/690858585ad319aa37dd6e94ba5d17c072ab9147))
+* cut the work hooks do on every frame, layout pass and player report ([#96](https://github.com/My-Name-Is-Jeff/vitrine/issues/96)) ([10212e4](https://github.com/My-Name-Is-Jeff/vitrine/commit/10212e4516858f440887034bfa137ec04dedbc53))
+* Fluid keeps a dark cover's colors, and the lyrics blur is not gray ([#124](https://github.com/My-Name-Is-Jeff/vitrine/issues/124)) ([4f42820](https://github.com/My-Name-Is-Jeff/vitrine/commit/4f42820b7f3c12259b1e8a8f8158afe05a7c348a))
+* keep Canvas in shared stories while the redesign hides it ([#131](https://github.com/My-Name-Is-Jeff/vitrine/issues/131)) ([efe2ad5](https://github.com/My-Name-Is-Jeff/vitrine/commit/efe2ad55683575a053d6788de688d821fed6fb36))
+* let Siri read the login in sideloaded builds ([#143](https://github.com/My-Name-Is-Jeff/vitrine/issues/143)) ([8eb4bbf](https://github.com/My-Name-Is-Jeff/vitrine/commit/8eb4bbfae504afd91ddfb2aaaa2500091d1724dd))
+* **links:** unwrap Safari extension and scheme links into spotify: URIs ([#30](https://github.com/My-Name-Is-Jeff/vitrine/issues/30)) ([#158](https://github.com/My-Name-Is-Jeff/vitrine/issues/158)) ([bd14917](https://github.com/My-Name-Is-Jeff/vitrine/commit/bd14917a169f946c1e75d57b7426b83e5f13b7aa))
+* **lyrics:** scrolling the lines hides the controls and scrolling back shows them ([#142](https://github.com/My-Name-Is-Jeff/vitrine/issues/142)) ([85501d0](https://github.com/My-Name-Is-Jeff/vitrine/commit/85501d09ac7b507acf60d29457398e55ba0bb9fd))
+* Make audio hook features work in LiveContainer ([#59](https://github.com/My-Name-Is-Jeff/vitrine/issues/59)) ([7768b53](https://github.com/My-Name-Is-Jeff/vitrine/commit/7768b53daa675d8d1bc6ba6932e79d02b7166651))
+* Speed and pitch, audio effects and Music Haptics reach Spotify's output on jailbreaks with a read-only import page, through ElleKit ([#137](https://github.com/My-Name-Is-Jeff/vitrine/issues/137)) ([9221256](https://github.com/My-Name-Is-Jeff/vitrine/commit/92212565172529bafb29115c4d37cd83c63c0c85))
+* **speed:** recover from buffer starvation during high-speed playback ([#103](https://github.com/My-Name-Is-Jeff/vitrine/issues/103)) ([063ca6b](https://github.com/My-Name-Is-Jeff/vitrine/commit/063ca6bc0108308113639d7c4ac8f8daaebb2990))
+* stop idle wakeups and repeated layout work that cost battery ([#165](https://github.com/My-Name-Is-Jeff/vitrine/issues/165)) ([430766c](https://github.com/My-Name-Is-Jeff/vitrine/commit/430766cdd170e1ef09e3c28dfe607d54106a0e8d))
+* the album page no longer hangs on the sections under the tracks ([#128](https://github.com/My-Name-Is-Jeff/vitrine/issues/128)) ([ffe336c](https://github.com/My-Name-Is-Jeff/vitrine/commit/ffe336cad997df05fb03e623c336d0a8cf318d7d))
+* the animated cover is dimmed only where text sits ([#132](https://github.com/My-Name-Is-Jeff/vitrine/issues/132)) ([e16cf05](https://github.com/My-Name-Is-Jeff/vitrine/commit/e16cf05d859565f0bf1474a182497d5bead1b4e7))
+* the Mod Settings row takes the font of Spotify's row titles, not a 13 pt badge's ([#140](https://github.com/My-Name-Is-Jeff/vitrine/issues/140)) ([7160ec6](https://github.com/My-Name-Is-Jeff/vitrine/commit/7160ec6fe1a3d1769acfa3024cfd8fad7b84df8c))
+* the player opens without a flash and closes onto its mini player ([#122](https://github.com/My-Name-Is-Jeff/vitrine/issues/122)) ([fbcbf19](https://github.com/My-Name-Is-Jeff/vitrine/commit/fbcbf1936e2c3cc046180ede99421096a115855c))
+* the player's Connect button stays in its place and the volume row no longer covers the controls ([#138](https://github.com/My-Name-Is-Jeff/vitrine/issues/138)) ([f3ce5b4](https://github.com/My-Name-Is-Jeff/vitrine/commit/f3ce5b415b857f304fd39a0072c8888803a05537))
+
 ## [1.0.0-beta.15](https://github.com/My-Name-Is-Jeff/vitrine/compare/v1.0.0-beta.14...v1.0.0-beta.15) (2026-10-24)
 
 

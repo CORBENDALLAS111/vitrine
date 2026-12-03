@@ -236,6 +236,12 @@ static void applyHero(UIView *layout, UIView *cover, UIView *plane, UIView *bloc
     if (!CGRectEqualToRect(hero.frame, frame)) hero.frame = frame;
 
     [hero followCover:coverImageIn(cover)];
+    // Full bleed covers off: Spotify's own square stays above the block, shrinking as the header collapses, and the
+    // hero only reads the picture for the field. A mix's picture is full bleed in Spotify's own layout, so it stays.
+    if (!SGRFullBleedCovers() && [cover.accessibilityIdentifier isEqualToString:@"Components.Header.UI.ArtworkImage"]) {
+        hero.hidden = YES;
+        return;
+    }
     conceal(cover);
 }
 
@@ -269,6 +275,9 @@ static BOOL modelFlag(id model, NSString *name, BOOL fallback) {
 // A description is HTML: links to other playlists as <a> and entities for quotes and ampersands.
 static NSString *plainText(NSString *html) {
     if (!html.length) return nil;
+    // The header's passes hand the same description over on every step of the collapse.
+    static NSString *lastHTML, *lastText;
+    if ([html isEqualToString:lastHTML]) return lastText;
     static NSRegularExpression *tags;
     if (!tags) tags = [NSRegularExpression regularExpressionWithPattern:@"<[^>]+>" options:0 error:NULL];
     NSMutableString *text = [[tags stringByReplacingMatchesInString:html options:0 range:NSMakeRange(0, html.length)
@@ -279,7 +288,9 @@ static NSString *plainText(NSString *html) {
         [text replaceOccurrencesOfString:entity withString:entities[entity] options:0 range:NSMakeRange(0, text.length)];
     }
     NSString *trimmed = [text stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
-    return trimmed.length ? trimmed : nil;
+    lastHTML = [html copy];
+    lastText = trimmed.length ? trimmed : nil;
+    return lastText;
 }
 
 static NSString *firstText(UIView *root, UIView *skip) {
@@ -299,7 +310,7 @@ static NSString *firstText(UIView *root, UIView *skip) {
 static NSString *creatorIn(UIView *block) {
     __block UIView *facepile = nil;
     SGForEachView(block, ^(UIView *v) {
-        if (!facepile && [NSStringFromClass(v.class) containsString:@"FacepileView"]) facepile = v;
+        if (!facepile && SGClassNamed(v.class, @"FacepileView")) facepile = v;
     });
     UIView *row = facepile.superview;
     for (NSUInteger level = 0; row && row != block && level < 3; level++, row = row.superview) {
@@ -441,7 +452,7 @@ static SGRHeaderInfo *applyInfo(UIView *block, UIView *headerRoot, UIViewControl
 #pragma mark - the header's pass
 
 // Find on this page and Sort sit above the cover, shown as the page is pulled down. They stay Spotify's own
-// controls, so the tap opens Spotify's find page; only the gray box becomes glass.
+// controls, so the tap opens Spotify's find page; only the grey box becomes glass.
 static void glassUp(UIView *box, const void *key) {
     CGSize size = box.bounds.size;
     if (size.width < 1 || size.height < 1) return;
@@ -452,13 +463,27 @@ static void glassUp(UIView *box, const void *key) {
 
 static void applyToolbar(UIView *headerRoot) {
     static char kFieldKey, kSortBoxKey, kFieldGlassKey, kSortGlassKey;
+    static char kFieldDimKey, kSortDimKey;
+    SGRPinnedBack(SGRPlaylistPageOf(headerRoot), headerRoot);
+    // A playlist's field and its Sort button share Components.Header.UI.Toolbar.Content. Your Episodes has the
+    // field alone, straight in the header.
     UIView *toolbar = SGRFindByIdentifier(headerRoot, @"Components.Header.UI.Toolbar.Content", &kToolbarKey);
-    if (!toolbar) return;
-    UIView *field = SGRFindByIdentifier(toolbar, @"Components.Header.UI.Toolbar.SearchField", &kFieldKey);
-    glassUp(field, &kFieldGlassKey);
-    glassUp(SGRFindByIdentifier(toolbar, @"Components.Header.UI.Toolbar.ButtonContainer", &kSortBoxKey), &kSortGlassKey);
+    UIView *field = SGRFindByIdentifier(toolbar ?: headerRoot, @"Components.Header.UI.Toolbar.SearchField", &kFieldKey);
+    UIView *sort = toolbar ? SGRFindByIdentifier(toolbar, @"Components.Header.UI.Toolbar.ButtonContainer", &kSortBoxKey) : nil;
+    if (SGBelowiOS26()) {
+        UIView *searchGlass = SGRGlassFlatBox(field, &kFieldGlassKey, NO);
+        UIView *sortGlass = SGRGlassFlatBox(sort, &kSortGlassKey, NO);
+        SGRDarkenGlass(searchGlass, &kFieldDimKey, field.bounds.size.height / 2, SGRBarDim);
+        SGRDarkenGlass(sortGlass, &kSortDimKey, sort.bounds.size.height / 2, SGRBarDim);
+    } else if (toolbar) {
+        // iOS 26: the system's glass in the boxes, as before the legacy glass.
+        glassUp(field, &kFieldGlassKey);
+        glassUp(sort, &kSortGlassKey);
+    }
+    // Logged only when the field got glass: on iOS 26 a field with no toolbar around it (Your Episodes) gets none.
     static BOOL logged;
-    if (!logged && field.window) {
+    BOOL glassed = SGBelowiOS26() || toolbar;
+    if (!logged && glassed && field.window) {
         logged = YES;
         SGLog(@"redesign playlist: find field %@ in glass, %.0fx%.0f", field.accessibilityLabel,
               field.bounds.size.width, field.bounds.size.height);
@@ -480,7 +505,7 @@ static void applyScrims(UIView *headerRoot) {
     if (!bar) bar = NSClassFromString(@"_TtC28EncoreConsumerMobile_BaseKit19HeaderNavigationBar");
     UIView *navigation = firstOfClass(headerRoot, bar);
     for (UIView *sub in navigation.subviews) {
-        if (![NSStringFromClass(sub.class) containsString:@"GradientView"]) continue;
+        if (!SGClassNamed(sub.class, @"GradientView")) continue;
         conceal(sub);
         objc_setAssociatedObject(headerRoot, &kBarScrimKey, @YES, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
     }
@@ -506,7 +531,7 @@ static UIView *applyBackground(UIView *layout) {
     SGRPlaylistHero *hero = objc_getAssociatedObject(plane, &kHeroKey);
     SGForEachView(container, ^(UIView *v) {
         if (hero && (v == hero || [v isDescendantOfView:hero])) return;
-        if ([NSStringFromClass(v.class) containsString:@"GradientView"]) {
+        if (SGClassNamed(v.class, @"GradientView")) {
             conceal(v);
             return;
         }
@@ -546,6 +571,22 @@ static UIView *blockIn(UIView *layout, UIView *cover, UIView *fullbleed) {
     return block;
 }
 
+// The block's text and buttons scroll up and stop at the top of the page with the pinned header, where they
+// were under Spotify's navigation bar. That bar is gone now (PlaylistBar.x), so they show beside the ⋯ and the
+// title's glass instead. Each goes as its top rises through the band below the pinned buttons (44pt at y 47, so down to 91), the way a row goes
+// under the Music app's bar. A view's own alpha is free here: nothing of the redesign writes the info's.
+static const CGFloat kBarBottom = 91, kFadeSpan = 48;
+
+static void fadeUnderBar(SGRHeaderInfo *info, UIView *page) {
+    if (@available(iOS 26.0, *)) return;
+    if (!page) return;
+    for (UIView *sub in info.subviews) {
+        CGFloat top = CGRectGetMinY([info convertRect:sub.frame toView:page]);
+        CGFloat alpha = MAX(0, MIN(1, (top - kBarBottom) / kFadeSpan));
+        if (fabs(sub.alpha - alpha) > 0.01) sub.alpha = alpha;
+    }
+}
+
 static void applyHeader(UIView *layout) {
     UIViewController *headerVC = SGRPlaylistHeaderOf(layout);
     UIView *headerRoot = headerVC.viewIfLoaded;
@@ -562,6 +603,7 @@ static void applyHeader(UIView *layout) {
     applyToolbar(headerRoot);
     applyScrims(headerRoot);
     SGRHeaderInfo *info = applyInfo(block, headerRoot, headerVC);
+    fadeUnderBar(info, SGRPlaylistPageOf(headerRoot));
 
     // How far the page is pulled down past the top: the plane grows by that much and the block moves with it,
     // so nothing is measured then. Rest is the smallest the plane has been.

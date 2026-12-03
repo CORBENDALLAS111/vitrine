@@ -44,8 +44,10 @@ static NSString *trackKey(SPTPlayerTrack *track) {
 static NSDictionary *blockedArtistOf(SPTPlayerTrack *track) {
     NSArray<NSDictionary *> *artists = SGArtistsOfTrack(track);
     if (!SGFlag(SGKeyArtistBlockFeatured, NO) && artists.count > 1) artists = @[artists.firstObject];
+    // The list is read from defaults once for the track, not once per credited artist.
+    NSArray<NSString *> *blocked = [SGBlockedArtists() valueForKey:SGArtistURI];
     for (NSDictionary *artist in artists) {
-        if (SGArtistBlocked(artist[SGArtistURI])) return artist;
+        if ([blocked containsObject:artist[SGArtistURI]]) return artist;
     }
     return nil;
 }
@@ -55,8 +57,12 @@ static void skip(SPTPlayerTrack *track, NSDictionary *artist) {
     id player = sg_player;
     if (controller.canSkipNext) {
         [controller skipToNextWhileDragging:NO];
-    } else if ([player respondsToSelector:@selector(skipToNextTrack)]) {
-        [(id<SPTPlayer>)player skipToNextTrack];
+    } else if (!controller && [player respondsToSelector:@selector(skipToNextTrackWithOptions:)]) {
+        // 9.2.4 has no playback controller to ask, so the player is told and the core decides. A controller
+        // that is there and refuses is still obeyed.
+        [(id<SPTPlayer>)player skipToNextTrackWithOptions:nil];
+        SGLog(@"artist block: skip sent for %@ by %@", track.trackTitle, artist[SGArtistName]);
+        return;
     } else {
         SGLog(@"artist block: %@ by %@ cannot be skipped", track.trackTitle, artist[SGArtistName]);
         return;
@@ -102,5 +108,5 @@ static void trackMayHaveChanged(void) {
 
 %ctor {
     %init;
-    SGRequireClasses(@[@"SPTEsperantoPlayer", @"SPTNowPlayingPlaybackControllerImplementation", @"MPNowPlayingInfoCenter"]);
+    SGRequireClasses(@[@"SPTEsperantoPlayer", @"MPNowPlayingInfoCenter"]);
 }

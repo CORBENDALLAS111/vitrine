@@ -36,7 +36,8 @@ BOOL SGMotionAppleMusicOn(void) {
 
 NSURL *SGMotionCanvasIn(NSDictionary *metadata) {
     if (![metadata isKindOfClass:NSDictionary.class]) return nil;
-    id type = metadata[@"canvas.type"], address = metadata[@"canvas.url"];
+    id type = metadata[@"canvas.type"] ?: metadata[SGMotionHiddenCanvas @"canvas.type"];
+    id address = metadata[@"canvas.url"] ?: metadata[SGMotionHiddenCanvas @"canvas.url"];
     BOOL video = [type isKindOfClass:NSString.class] && [type rangeOfString:@"video" options:NSCaseInsensitiveSearch].location != NSNotFound;
     return video && [address isKindOfClass:NSString.class] ? [NSURL URLWithString:address] : nil;
 }
@@ -134,6 +135,7 @@ SGModRow *SGMotionSourcesRow(void) {
                                  allSources(), ^NSArray<NSString *> * { return SGMotionSourceOrder(); },
                                  ^(NSArray<NSString *> *keys) { [NSUserDefaults.standardUserDefaults setObject:keys forKey:SGKeyMotionSources]; });
     });
+    row.searchAliases = @[@"Canvas", @"Apple Music artwork"];
     row.value = ^NSString * {
         NSArray<NSString *> *order = SGMotionSourceOrder();
         if (!order.count) return @"Off";
